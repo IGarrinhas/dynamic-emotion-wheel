@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Emotion Wheel — English / Português</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface-0: #f4f3ef;
+    --surface-1: #f9f8f5;
+    --surface-2: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --border-accent: #378add;
+    --bg-accent: #e6f1fb;
+    --text-primary: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-muted: #888780;
+    --radius: 8px;
+    --font-sans: system-ui, -apple-system, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-0: #1a1a18;
+      --surface-1: #242422;
+      --surface-2: #2e2e2c;
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.18);
+      --bg-accent: #0c4479;
+      --text-primary: #f0efe8;
+      --text-secondary: #b4b2a9;
+      --text-muted: #888780;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--surface-0);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .wrapper {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+
+  input[type="text"], select {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    background: var(--surface-2);
+    color: var(--text-primary);
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"] { flex: 1; }
+  select { width: 180px; cursor: pointer; }
+
+  input[type="text"]:focus, select:focus {
+    border-color: var(--border-accent);
+    box-shadow: 0 0 0 3px rgba(55,138,221,0.15);
+  }
+
+  .section-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .core-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 6px;
+    margin-bottom: 1.5rem;
+  }
+
+  .core-btn {
+    border: 0.5px solid;
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: opacity 0.1s, transform 0.1s;
+    font-family: var(--font-sans);
+  }
+
+  .core-btn:hover { opacity: 0.8; }
+  .core-btn:active { transform: scale(0.97); }
+  .core-btn.active { border-width: 2px; }
+
+  .results-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+
+  .card {
+    background: var(--surface-2);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-accent); }
+
+  .card .en {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .card .pt {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+  }
+
+  .card .cat {
+    font-size: 11px;
+    margin-top: 8px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    display: inline-block;
+    font-weight: 500;
+  }
+
+  .empty {
+    color: var(--text-muted);
+    font-size: 14px;
+    padding: 1rem 0;
+    grid-column: 1 / -1;
+  }
+
+  footer {
+    margin-top: 2rem;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <h1>Emotion Wheel</h1>
+  <p class="subtitle">English ↔ Português — search or filter by emotion family</p>
+
+  <div class="search-row">
+    <input type="text" id="search" placeholder="Search in English or Português…" oninput="render()" />
+    <select id="catFilter" onchange="onCatChange()">
+      <option value="">All categories</option>
+    </select>
+  </div>
+
+  <div class="section-label">Core emotions</div>
+  <div class="core-grid" id="coreGrid"></div>
+
+  <div class="results-label" id="resultsLabel">All emotions</div>
+  <div class="results" id="results"></div>
+
+  <footer>Based on the Junto Institute Emotion &amp; Feeling Wheel</footer>
+</div>
+
+<script>
+const CATEGORIES = [
+  { en:"Anger",   pt:"Raiva",   color:"#c03060", bg:"#fce8ed", dark_bg:"#5a1a28", dark_color:"#f8b4c4" },
+  { en:"Fear",    pt:"Medo",    color:"#c05040", bg:"#fceae6", dark_bg:"#5a1f18", dark_color:"#f8c0b0" },
+  { en:"Sadness", pt:"Tristeza",color:"#4a5db0", bg:"#eaeefc", dark_bg:"#1e2a5a", dark_color:"#b4c0f8" },
+  { en:"Surprise",pt:"Surpresa",color:"#2a8898", bg:"#e4f6fa", dark_bg:"#0e3d4a", dark_color:"#a0dce8" },
+  { en:"Joy",     pt:"Alegria", color:"#3a8f3a", bg:"#e8f7e8", dark_bg:"#1a4a1a", dark_color:"#a8dca8" },
+  { en:"Love",    pt:"Amor",    color:"#9a8010", bg:"#faf6e0", dark_bg:"#4a3e0a", dark_color:"#e8d880" },
+];
+
+const EMOTIONS = [
+  {en:"Rage",pt:"Furioso",cat:"Anger"},{en:"Exasperated",pt:"Exasperado",cat:"Anger"},
+  {en:"Irritable",pt:"Irritado",cat:"Anger"},{en:"Envy",pt:"Inveja",cat:"Anger"},
+  {en:"Disgust",pt:"Desgosto",cat:"Anger"},{en:"Resentful",pt:"Ressentido",cat:"Anger"},
+  {en:"Jealous",pt:"Ciúmes",cat:"Anger"},{en:"Contempt",pt:"Desprezo",cat:"Anger"},
+  {en:"Aggravated",pt:"Agonizado",cat:"Anger"},{en:"Annoyed",pt:"Aborrecido",cat:"Anger"},
+  {en:"Frustrated",pt:"Frustração",cat:"Anger"},{en:"Agitated",pt:"Agitação",cat:"Anger"},
+  {en:"Hostile",pt:"Hostilidade",cat:"Anger"},{en:"Hate",pt:"Ódio",cat:"Anger"},
+  {en:"Revolted",pt:"Revoltado",cat:"Anger"},
+  {en:"Horror",pt:"Horrorizado",cat:"Fear"},{en:"Nervous",pt:"Nervoso",cat:"Fear"},
+  {en:"Insecure",pt:"Inseguro",cat:"Fear"},{en:"Terror",pt:"Aterrorizado",cat:"Fear"},
+  {en:"Scared",pt:"Assustado",cat:"Fear"},{en:"Anxious",pt:"Ansiedade",cat:"Fear"},
+  {en:"Worried",pt:"Preocupação",cat:"Fear"},{en:"Mortified",pt:"Mortificado",cat:"Fear"},
+  {en:"Dread",pt:"Pavor",cat:"Fear"},{en:"Inadequate",pt:"Inadequação",cat:"Fear"},
+  {en:"Inferior",pt:"Inferioridade",cat:"Fear"},{en:"Hysterical",pt:"Histeria",cat:"Fear"},
+  {en:"Panic",pt:"Pânico",cat:"Fear"},{en:"Helpless",pt:"Abandono",cat:"Fear"},
+  {en:"Frightened",pt:"Amendrontado",cat:"Fear"},
+  {en:"Suffering",pt:"Sofrimento",cat:"Sadness"},{en:"Sad",pt:"Tristeza",cat:"Sadness"},
+  {en:"Disappointed",pt:"Desapontamento",cat:"Sadness"},{en:"Shameful",pt:"Vergonha",cat:"Sadness"},
+  {en:"Neglected",pt:"Negligência",cat:"Sadness"},{en:"Despair",pt:"Desespero",cat:"Sadness"},
+  {en:"Hurt",pt:"Machucado",cat:"Sadness"},{en:"Depressed",pt:"Depressão",cat:"Sadness"},
+  {en:"Sorrow",pt:"Pesar",cat:"Sadness"},{en:"Dismayed",pt:"Consternado",cat:"Sadness"},
+  {en:"Displeased",pt:"Desagradado",cat:"Sadness"},{en:"Regretful",pt:"Arrependimento",cat:"Sadness"},
+  {en:"Guilty",pt:"Culpa",cat:"Sadness"},{en:"Isolated",pt:"Isolamento",cat:"Sadness"},
+  {en:"Lonely",pt:"Solitário",cat:"Sadness"},{en:"Grief",pt:"Luto",cat:"Sadness"},
+  {en:"Powerless",pt:"Impotência",cat:"Sadness"},{en:"Agony",pt:"Agoniado",cat:"Sadness"},
+  {en:"Stunned",pt:"Atortoado",cat:"Surprise"},{en:"Confused",pt:"Confusão",cat:"Surprise"},
+  {en:"Amazed",pt:"Espanto",cat:"Surprise"},{en:"Overcome",pt:"Superado",cat:"Surprise"},
+  {en:"Moved",pt:"Abalado",cat:"Surprise"},{en:"Shocked",pt:"Chocado",cat:"Surprise"},
+  {en:"Disillusioned",pt:"Desiludido",cat:"Surprise"},{en:"Perplexed",pt:"Perplexo",cat:"Surprise"},
+  {en:"Astonished",pt:"Atônito",cat:"Surprise"},{en:"Awe-struck",pt:"Impressionado",cat:"Surprise"},
+  {en:"Speechless",pt:"Sem palavras",cat:"Surprise"},{en:"Astounded",pt:"Espantado",cat:"Surprise"},
+  {en:"Stimulated",pt:"Estimulado",cat:"Surprise"},{en:"Touched",pt:"Tocado",cat:"Surprise"},
+  {en:"Pleased",pt:"Satisfeito",cat:"Surprise"},
+  {en:"Elation",pt:"Exaltado",cat:"Joy"},{en:"Enthusiastic",pt:"Entusiasmado",cat:"Joy"},
+  {en:"Optimistic",pt:"Otimista",cat:"Joy"},{en:"Proud",pt:"Orgulhoso",cat:"Joy"},
+  {en:"Cheerful",pt:"Animado",cat:"Joy"},{en:"Happy",pt:"Feliz",cat:"Joy"},
+  {en:"Content",pt:"Satisfeito",cat:"Joy"},{en:"Excited",pt:"Excitado",cat:"Joy"},
+  {en:"Hopeful",pt:"Esperançoso",cat:"Joy"},{en:"Eager",pt:"Ansioso",cat:"Joy"},
+  {en:"Triumphant",pt:"Triunfante",cat:"Joy"},{en:"Blissful",pt:"Abençoado",cat:"Joy"},
+  {en:"Jovial",pt:"Jovial",cat:"Joy"},{en:"Delighted",pt:"Deleite",cat:"Joy"},
+  {en:"Amused",pt:"Divertido",cat:"Joy"},{en:"Satisfied",pt:"Saciado",cat:"Joy"},
+  {en:"Euphoric",pt:"Euforia",cat:"Joy"},{en:"Zeal",pt:"Zelo",cat:"Joy"},
+  {en:"Jubilation",pt:"Júbilo",cat:"Joy"},{en:"Enchanted",pt:"Encantado",cat:"Joy"},
+  {en:"Rapture",pt:"Êxtase",cat:"Joy"},
+  {en:"Peaceful",pt:"Pacífico",cat:"Love"},{en:"Tenderness",pt:"Afetuoso",cat:"Love"},
+  {en:"Desire",pt:"Desejoso",cat:"Love"},{en:"Longing",pt:"Nostálgico",cat:"Love"},
+  {en:"Affectionate",pt:"Encantado",cat:"Love"},{en:"Compassionate",pt:"Compaixão",cat:"Love"},
+  {en:"Caring",pt:"Cuidado",cat:"Love"},{en:"Infatuation",pt:"Fascínio",cat:"Love"},
+  {en:"Passion",pt:"Paixão",cat:"Love"},{en:"Attracted",pt:"Atração",cat:"Love"},
+  {en:"Sentimental",pt:"Sensível",cat:"Love"},{en:"Fondness",pt:"Carinho",cat:"Love"},
+  {en:"Romantic",pt:"Romântico",cat:"Love"},{en:"Seduction",pt:"Sedução",cat:"Love"},
+  {en:"Relieved",pt:"Liberdade",cat:"Love"},
+];
+
+const catMap = {};
+CATEGORIES.forEach(c => catMap[c.en] = c);
+
+let activeCore = null;
+
+function isDark() {
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function buildCoreGrid() {
+  const grid = document.getElementById('coreGrid');
+  const sel = document.getElementById('catFilter');
+  CATEGORIES.forEach(c => {
+    const dark = isDark();
+    const btn = document.createElement('button');
+    btn.className = 'core-btn';
+    btn.dataset.cat = c.en;
+    btn.textContent = `${c.en} / ${c.pt}`;
+    btn.style.borderColor = c.color;
+    btn.style.background = dark ? c.dark_bg : c.bg;
+    btn.style.color = dark ? c.dark_color : c.color;
+    btn.addEventListener('click', () => {
+      if (activeCore === c.en) {
+        activeCore = null;
+        sel.value = '';
+      } else {
+        activeCore = c.en;
+        sel.value = c.en;
+      }
+      updateCoreBtns();
+      document.getElementById('search').value = '';
+      render();
+    });
+    grid.appendChild(btn);
+
+    const opt = document.createElement('option');
+    opt.value = c.en;
+    opt.textContent = `${c.en} / ${c.pt}`;
+    sel.appendChild(opt);
+  });
+}
+
+function updateCoreBtns() {
+  document.querySelectorAll('.core-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.cat === activeCore);
+  });
+}
+
+function onCatChange() {
+  activeCore = document.getElementById('catFilter').value || null;
+  updateCoreBtns();
+  document.getElementById('search').value = '';
+  render();
+}
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const cat = activeCore;
+
+  let list = EMOTIONS;
+  if (cat) list = list.filter(e => e.cat === cat);
+  if (q) list = list.filter(e => e.en.toLowerCase().includes(q) || e.pt.toLowerCase().includes(q));
+
+  const seen = new Set();
+  list = list.filter(e => { const k = e.en + e.cat; if (seen.has(k)) return false; seen.add(k); return true; });
+
+  const label = document.getElementById('resultsLabel');
+  if (q) label.textContent = `Results (${list.length})`;
+  else if (cat) label.textContent = `${cat} / ${catMap[cat].pt} — ${list.length} emotions`;
+  else label.textContent = `All emotions (${list.length})`;
+
+  const container = document.getElementById('results');
+  container.innerHTML = '';
+
+  if (!list.length) {
+    container.innerHTML = '<p class="empty">No emotions found. Try a different word.</p>';
+    return;
+  }
+
+  const dark = isDark();
+  list.forEach(e => {
+    const c = catMap[e.cat];
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="en">${e.en}</div>
+      <div class="pt">${e.pt}</div>
+      <span class="cat" style="background:${dark ? c.dark_bg : c.bg};color:${dark ? c.dark_color : c.color}">${e.cat} / ${c.pt}</span>
+    `;
+    container.appendChild(card);
+  });
+}
+
+buildCoreGrid();
+render();
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  document.getElementById('coreGrid').innerHTML = '';
+  document.getElementById('catFilter').innerHTML = '<option value="">All categories</option>';
+  buildCoreGrid();
+  if (activeCore) document.getElementById('catFilter').value = activeCore;
+  updateCoreBtns();
+  render();
+});
+</script>
+</body>
+</html>
